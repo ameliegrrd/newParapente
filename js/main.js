@@ -826,3 +826,176 @@ document.addEventListener('keydown', function (event) {
     }
 })();
 
+(function setupWinterPopup() {
+    const STORAGE_KEY = 'pm_winter_popup_seen';
+    const PARTNER_URL = 'https://aparapente.com/';
+    const TIME_ZONE = 'Europe/Paris';
+
+    const TEXTS = {
+        fr: {
+            title: 'Fermeture hivernale',
+            message: 'Nous ne proposons pas de vols en parapente pendant la saison hivernale. Pour voler cet hiver, nous vous invitons à contacter notre partenaire ',
+            primary: 'Voler avec notre partenaire',
+            newTab: ' (s’ouvre dans un nouvel onglet)',
+            secondary: 'Continuer sur le site'
+        },
+        en: {
+            title: 'Winter closure',
+            message: 'We do not offer paragliding flights during the winter season. To fly this winter, we invite you to contact our partner ',
+            primary: 'Fly with our partner',
+            newTab: ' (opens in a new tab)',
+            secondary: 'Continue to the site'
+        }
+    };
+    const PARTNER_NAME = 'A\u00a0Parapente';
+    const PARTNER_DOMAIN = 'aparapente.com';
+    const EXTERNAL_ICON = '<svg class="winter-popup-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+    // Month (1-12) of the given instant in Paris time, whatever the visitor's own timezone.
+    function getParisMonth(date) {
+        try {
+            const value = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, month: 'numeric' }).format(date), 10);
+            if (value >= 1 && value <= 12) return value;
+        } catch (error) {
+            // Fall back to the visitor's local date below.
+        }
+        return date.getMonth() + 1;
+    }
+
+    // Winter season: 1 December to 30 April inclusive, i.e. the whole of December to April.
+    function isWinterSeason(date) {
+        const month = getParisMonth(date);
+        return month === 12 || month <= 4;
+    }
+
+    function hasSeenPopup() {
+        try {
+            return sessionStorage.getItem(STORAGE_KEY) === '1';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function markPopupSeen() {
+        try {
+            sessionStorage.setItem(STORAGE_KEY, '1');
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    function createElement(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text) el.textContent = text;
+        return el;
+    }
+
+    if (!isWinterSeason(new Date()) || hasSeenPopup()) return;
+
+    const t = TEXTS[document.documentElement.lang === 'en' ? 'en' : 'fr'];
+    const previousFocus = document.activeElement;
+
+    const overlay = createElement('div', 'winter-popup');
+
+    const dialog = createElement('div', 'winter-popup-dialog');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'winter-popup-title');
+    dialog.setAttribute('aria-describedby', 'winter-popup-message');
+    dialog.tabIndex = -1;
+
+    function createPartnerLink(className) {
+        const link = createElement('a', className);
+        link.href = PARTNER_URL;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        // Let the partner tab open first: a link removed during its own click does not navigate.
+        link.addEventListener('click', function () {
+            window.setTimeout(closePopup, 0);
+        });
+        return link;
+    }
+
+    const icon = createElement('div', 'winter-popup-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M17.25 17.92 16.33 14.5l3.42-.92M6.76 6.08l.91 3.42-3.41.92M19.75 10.42 16.33 9.5l.92-3.42M4.26 13.58l3.41.92-.91 3.42"/></svg>';
+
+    const title = createElement('h2', 'winter-popup-title', t.title);
+    title.id = 'winter-popup-title';
+
+    const message = createElement('p', 'winter-popup-message', t.message);
+    message.id = 'winter-popup-message';
+    const inlineLink = createPartnerLink('winter-popup-partner');
+    inlineLink.textContent = PARTNER_NAME;
+    inlineLink.insertAdjacentHTML('beforeend', EXTERNAL_ICON);
+    inlineLink.appendChild(createElement('span', 'winter-popup-sr', t.newTab));
+    message.appendChild(inlineLink);
+    message.appendChild(document.createTextNode('.'));
+
+    const actions = createElement('div', 'winter-popup-actions');
+
+    const partnerLink = createPartnerLink('cta-btn winter-popup-primary');
+    partnerLink.appendChild(createElement('span', 'winter-popup-primary-label', t.primary));
+    const domain = createElement('span', 'winter-popup-primary-domain', PARTNER_DOMAIN);
+    domain.insertAdjacentHTML('beforeend', EXTERNAL_ICON);
+    partnerLink.appendChild(domain);
+    partnerLink.appendChild(createElement('span', 'winter-popup-sr', t.newTab));
+
+    const continueBtn = createElement('button', 'winter-popup-secondary', t.secondary);
+    continueBtn.type = 'button';
+
+    actions.appendChild(partnerLink);
+    actions.appendChild(continueBtn);
+    dialog.appendChild(icon);
+    dialog.appendChild(title);
+    dialog.appendChild(message);
+    dialog.appendChild(actions);
+    overlay.appendChild(dialog);
+
+    const focusable = [inlineLink, partnerLink, continueBtn];
+
+    function closePopup() {
+        if (!overlay.isConnected) return;
+        document.removeEventListener('keydown', onKeydown, true);
+        overlay.remove();
+        document.documentElement.classList.remove('winter-popup-open');
+        if (previousFocus && previousFocus !== document.body && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+            previousFocus.focus();
+        }
+    }
+
+    function onKeydown(event) {
+        if (event.key === 'Escape' || event.key === 'Esc') {
+            event.preventDefault();
+            event.stopPropagation();
+            closePopup();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+
+        // Keep keyboard focus inside the dialog.
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const current = document.activeElement;
+        if (event.shiftKey && (current === first || current === dialog || !dialog.contains(current))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    continueBtn.addEventListener('click', closePopup);
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closePopup();
+    });
+    document.addEventListener('keydown', onKeydown, true);
+
+    document.body.appendChild(overlay);
+    document.documentElement.classList.add('winter-popup-open');
+    markPopupSeen();
+    dialog.focus();
+})();
+

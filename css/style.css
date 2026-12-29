@@ -1800,3 +1800,213 @@ body.home-bg {
     color: #1e90ff;
 }
 
+
+/* ========== WINTER SEASON POPUP ========== */
+html.winter-popup-open,
+html.winter-popup-open body {
+    overflow: hidden;
+}
+
+.winter-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(34, 40, 49, 0.55);
+    animation: winter-popup-fade 200ms ease-out;
+}
+
+.winter-popup-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 2em 2em 1.8em;
+    background: #ffffff;
+    border: 1px solid rgba(30, 144, 255, 0.18);
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(21, 58, 102, 0.28);
+    color: #222831;
+    text-align: center;
+    animation: winter-popup-rise 220ms ease-out;
+}
+
+.winter-popup-dialog:focus {
+    outline: none;
+}
+
+.winter-popup-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 0.9em;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(30, 144, 255, 0.12);
+    color: #1e90ff;
+}
+
+.winter-popup-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.winter-popup-title {
+    margin: 0 0 0.6em;
+    color: #1e90ff;
+    font-size: 1.5em;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.winter-popup-message {
+    margin: 0 0 1.6em;
+    font-size: 1.02em;
+    line-height: 1.6;
+}
+
+.winter-popup-partner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    color: #e63946;
+    font-weight: bold;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.winter-popup-partner:hover {
+    color: #1e90ff;
+}
+
+.winter-popup-ext {
+    width: 0.95em;
+    height: 0.95em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.winter-popup-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75em;
+}
+
+.winter-popup .winter-popup-primary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+    margin-top: 0;
+    padding: 1em 1.5em;
+    font-size: 1.15em;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(230, 57, 70, 0.28);
+}
+
+.winter-popup-primary-domain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: 0.78em;
+    font-weight: normal;
+    opacity: 0.95;
+}
+
+.winter-popup-secondary {
+    align-self: center;
+    min-height: 44px;
+    padding: 0.55em 1.6em;
+    border: 1.5px solid #1e90ff;
+    border-radius: 30px;
+    background: #ffffff;
+    color: #1e90ff;
+    font-family: inherit;
+    font-size: 0.88em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.winter-popup-secondary:hover {
+    background: #1e90ff;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.winter-popup-partner:focus-visible,
+.winter-popup-primary:focus-visible,
+.winter-popup-secondary:focus-visible {
+    outline: 3px solid rgba(30, 144, 255, 0.55);
+    outline-offset: 3px;
+}
+
+.winter-popup-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .winter-popup-dialog {
+        padding: 1.8em 1.3em 1.4em;
+    }
+
+    .winter-popup-title {
+        font-size: 1.25em;
+        letter-spacing: 1px;
+    }
+
+    .winter-popup .winter-popup-primary {
+        font-size: 1.08em;
+    }
+
+    .winter-popup-message {
+        font-size: 0.98em;
+    }
+}
+
+@keyframes winter-popup-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes winter-popup-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .winter-popup,
+    .winter-popup-dialog {
+        animation: none;
+    }
+
+    .winter-popup-secondary:hover {
+        transform: none;
+    }
+}
